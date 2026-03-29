@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Floor Duel</title>
+  <style>
+    :root {
+      --bg: #121417;
+      --panel: #1b1f24;
+      --panel-2: #242a31;
+      --text: #e9edf1;
+      --muted: #9ea8b4;
+      --primary: #3fbf72;
+      --danger: #ff5d5d;
+      --inactive: #68727f;
+      --border: #303741;
+      --button: #2d3440;
+      --button-hover: #384252;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      padding: 12px;
+    }
+
+    #app {
+      max-width: 980px;
+      margin: 0 auto;
+      min-height: calc(100vh - 24px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    .screen-title {
+      margin-bottom: 12px;
+      font-size: clamp(1.4rem, 2.8vw, 2rem);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    input, select, button {
+      width: 100%;
+      min-height: 60px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      font-size: 1rem;
+      padding: 10px 12px;
+    }
+
+    input:focus, select:focus, button:focus {
+      outline: 2px solid #5f84ff;
+      outline-offset: 1px;
+    }
+
+    .time-options {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-btn {
+      min-height: 60px;
+      background: var(--button);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .time-btn.active {
+      border-color: var(--primary);
+      background: #1f3a2b;
+      color: #caf5dc;
+    }
+
+    .primary-btn {
+      background: #1f5f3a;
+      border-color: #2f8e57;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .small-btn {
+      width: auto;
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 0.92rem;
+      background: #3a2630;
+      border-color: #79475b;
+      cursor: pointer;
+    }
+
+    .game-screen {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: calc(100vh - 24px);
+    }
+
+    .category-title {
+      text-align: center;
+      font-size: clamp(1.6rem, 4vw, 2.8rem);
+      font-weight: 800;
+      margin: 10px 0 4px;
+    }
+
+    .timers {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .timer-box {
+      border-radius: 12px;
+      border: 2px solid var(--inactive);
+      background: #20242b;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .timer-box.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(63, 191, 114, 0.45) inset;
+    }
+
+    .timer-box.warning {
+      border-color: var(--danger);
+      color: #ffdcdc;
+      box-shadow: 0 0 0 1px rgba(255, 93, 93, 0.45) inset;
+    }
+
+    .player-name {
+      color: var(--muted);
+      font-size: 1rem;
+      margin-bottom: 6px;
+    }
+
+    .timer-value {
+      font-size: clamp(2.1rem, 7vw, 4.2rem);
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .turn-btn {
+      min-height: 86px;
+      font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+      font-weight: 700;
+      cursor: pointer;
+      background: #254b73;
+      border-color: #3b6b9d;
+    }
+
+    .image-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #111;
+      overflow: hidden;
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+    }
+
+    .image-wrap img {
+      width: 100%;
+      height: min(44vh, 420px);
+      object-fit: cover;
+      display: block;
+    }
+
+    .image-placeholder {
+      color: var(--muted);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .game-top {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .winner {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      margin: 6px 0 14px;
+      color: #d7f5e4;
+      font-weight: 800;
+    }
+
+    .time-left {
+      font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    button:hover {
+      background: var(--button-hover);
+    }
+
+    .primary-btn:hover {
+      background: #267347;
+    }
+
+    .turn-btn:hover {
+      background: #2a5886;
+    }
+
+    .small-btn:hover {
+      background: #4a3040;
+    }
+
+    @media (max-width: 760px) {
+      .row,
+      .timers,
+      .time-options {
+        grid-template-columns: 1fr;
+      }
+
+      .category-title {
+        margin-top: 2px;
+      }
+
+      .turn-btn {
+        min-height: 76px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    (function () {
+      const UNSPLASH_ACCESS_KEY = "";
+
+      const CATEGORY_ITEMS = [
+        { pl: "Kraje Europy", en: "European countries" },
+        { pl: "Stolice świata", en: "world capitals" },
+        { pl: "Zwierzęta", en: "animals" },
+        { pl: "Filmy akcji", en: "action movies" },
+        { pl: "Owoce i warzywa", en: "fruits and vegetables" },
+        { pl: "Sporty olimpijskie", en: "Olympic sports" },
+        { pl: "Marki samochodów", en: "car brands" },
+        { pl: "Zawody i profesje", en: "jobs and professions" },
+        { pl: "Instrumenty muzyczne", en: "musical instruments" },
+        { pl: "Kolory", en: "colors" },
+        { pl: "Planety i kosmos", en: "planets and space" },
+        { pl: "Dania kuchni włoskiej", en: "Italian dishes" },
+        { pl: "Gry wideo", en: "video games" },
+        { pl: "Reżyserzy filmowi", en: "film directors" },
+        { pl: "Rzeki świata", en: "rivers of the world" },
+        { pl: "Superbohaterowie", en: "superheroes" },
+        { pl: "Gatunki muzyczne", en: "music genres" },
+        { pl: "Zwierzęta morskie", en: "marine animals" },
+        { pl: "Miasta w Polsce", en: "cities in Poland" },
+        { pl: "Bajki Disneya", en: "Disney cartoons" }
+      ];
+
+      const TIME_OPTIONS = [30, 60, 90, 120];
+
+      const state = {
+        view: "start",
+        player1: "",
+        player2: "",
+        selectedCategory: "",
+        selectedTime: 60,
+        searchText: "",
+        timers: [60, 60],
+        activePlayer: 0,
+        intervalId: null,
+        lastTick: null,
+        imageUrls: [],
+        currentImageIndex: 0,
+        winner: null
+      };
+
+      const app = document.getElementById("app");
+
+      function escapeHtml(text) {
+        return String(text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#039;");
+      }
+
+      function formatTime(seconds) {
+        const clamped = Math.max(0, seconds);
+        const whole = Math.floor(clamped);
+        const tenths = Math.floor((clamped - whole) * 10);
+        const mm = Math.floor(whole / 60).toString().padStart(2, "0");
+        const ss = (whole % 60).toString().padStart(2, "0");
+        return mm + ":" + ss + "." + tenths;
+      }
+
+      function categoryByPolishName(name) {
+        return CATEGORY_ITEMS.find(item => item.pl === name) || null;
+      }
+
+      function filteredCategories() {
+        const needle = state.searchText.trim().toLowerCase();
+        if (!needle) return CATEGORY_ITEMS;
+        return CATEGORY_ITEMS.filter(item => item.pl.toLowerCase().includes(needle));
+      }
+
+      function canStartGame() {
+        return (
+          state.player1.trim().length > 0 &&
+          state.player2.trim().length > 0 &&
+          state.selectedCategory.trim().length > 0
+        );
+      }
+
+      function stopTimer() {
+        if (state.intervalId) {
+          clearInterval(state.intervalId);
+          state.intervalId = null;
+          state.lastTick = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.lastTick = Date.now();
+        state.intervalId = setInterval(() => {
+          const now = Date.now();
+          const elapsed = (now - state.lastTick) / 1000;
+          state.lastTick = now;
+          const index = state.activePlayer;
+          state.timers[index] = Math.max(0, state.timers[index] - elapsed);
+
+          if (state.timers[index] <= 0) {
+            state.timers[index] = 0;
+            finishGame(index);
+            return;
+          }
+          render();
+        }, 100);
+      }
+
+      function finishGame(loserIndex) {
+        stopTimer();
+        const winnerIndex = loserIndex === 0 ? 1 : 0;
+        state.winner = {
+          name: winnerIndex === 0 ? state.player1 : state.player2,
+          timeLeft: state.timers[winnerIndex]
+        };
+        state.view = "end";
+        render();
+      }
+
+      async function loadCategoryImages() {
+        const category = categoryByPolishName(state.selectedCategory);
+        const englishQuery = category ? category.en : "quiz";
+        const fallback = Array.from({ length: 12 }, (_, i) =>
+          "https://picsum.photos/seed/" +
+          encodeURIComponent(englishQuery + "-" + i) +
+          "/1200/800"
+        );
+
+        if (!UNSPLASH_ACCESS_KEY.trim()) {
+          state.imageUrls = fallback;
+          state.currentImageIndex = 0;
+          return;
+        }
+
+        const url =
+          "https://api.unsplash.com/search/photos?query=" +
+          encodeURIComponent(englishQuery) +
+          "&per_page=12&client_id=" +
+          encodeURIComponent(UNSPLASH_ACCESS_KEY.trim());
+
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("Unsplash error");
+          const data = await response.json();
+          const urls = (data.results || [])
+            .map(photo => photo && photo.urls && photo.urls.regular)
+            .filter(Boolean);
+          state.imageUrls = urls.length ? urls : fallback;
+        } catch (_error) {
+          state.imageUrls = fallback;
+        }
+        state.currentImageIndex = 0;
+      }
+
+      function nextTurn() {
+        state.activePlayer = state.activePlayer === 0 ? 1 : 0;
+        if (state.imageUrls.length > 0) {
+          state.currentImageIndex = (state.currentImageIndex + 1) % state.imageUrls.length;
+        }
+        startTimer();
+        render();
+      }
+
+      function startNewGameRound() {
+        state.timers = [state.selectedTime, state.selectedTime];
+        state.activePlayer = 0;
+        state.winner = null;
+        state.view = "game";
+        state.currentImageIndex = 0;
+        render();
+
+        loadCategoryImages().then(render);
+        startTimer();
+      }
+
+      function onAppClick(event) {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+
+        const action = target.dataset.action;
+        if (!action) return;
+
+        if (action === "pick-time") {
+          state.selectedTime = Number(target.dataset.value);
+          render();
+          return;
+        }
+
+        if (action === "start-game" && canStartGame()) {
+          startNewGameRound();
+          return;
+        }
+
+        if (action === "switch-turn" && state.view === "game") {
+          nextTurn();
+          return;
+        }
+
+        if (action === "end-game" && state.view === "game") {
+          stopTimer();
+          const winnerIndex = state.activePlayer === 0 ? 1 : 0;
+          state.winner = {
+            name: winnerIndex === 0 ? state.player1 : state.player2,
+            timeLeft: state.timers[winnerIndex]
+          };
+          state.view = "end";
+          render();
+          return;
+        }
+
+        if (action === "play-again") {
+          stopTimer();
+          state.view = "start";
+          state.selectedCategory = state.selectedCategory || CATEGORY_ITEMS[0].pl;
+          render();
+        }
+      }
+
+      function onAppInput(event) {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+
+        const field = target.dataset.field;
+        if (!field) return;
+
+        if (field === "player1" && target instanceof HTMLInputElement) {
+          state.player1 = target.value;
+          render();
+          return;
+        }
+
+        if (field === "player2" && target instanceof HTMLInputElement) {
+          state.player2 = target.value;
+          render();
+          return;
+        }
+
+        if (field === "category-search" && target instanceof HTMLInputElement) {
+          state.searchText = target.value;
+          const options = filteredCategories();
+          if (!options.some(opt => opt.pl === state.selectedCategory)) {
+            state.selectedCategory = options.length ? options[0].pl : "";
+          }
+          render();
+          return;
+        }
+
+        if (field === "category-select" && target instanceof HTMLSelectElement) {
+          state.selectedCategory = target.value;
+          render();
+        }
+      }
+
+      function startScreenHtml() {
+        const options = filteredCategories();
+        const selectedValue =
+          options.some(opt => opt.pl === state.selectedCategory)
+            ? state.selectedCategory
+            : (options[0] ? options[0].pl : "");
+
+        if (!state.selectedCategory && selectedValue) {
+          state.selectedCategory = selectedValue;
+        }
+
+        const optionHtml = options.length
+          ? options
+              .map(item =>
+                '<option value="' + escapeHtml(item.pl) + '"' +
+                (item.pl === state.selectedCategory ? " selected" : "") +
+                ">" + escapeHtml(item.pl) + "</option>"
+              )
+              .join("")
+          : '<option value="">Brak wyników</option>';
+
+        return (
+          '<div class="card">' +
+            '<h1 class="screen-title">The Floor Duel</h1>' +
+            '<div class="row">' +
+              '<div class="field">' +
+                '<label for="player1">Gracz 1</label>' +
+                '<input id="player1" data-field="player1" type="text" maxlength="30" placeholder="Wpisz imię gracza 1" value="' + escapeHtml(state.player1) + '">' +
+              '</div>' +
+              '<div class="field">' +
+                '<label for="player2">Gracz 2</label>' +
+                '<input id="player2" data-field="player2" type="text" maxlength="30" placeholder="Wpisz imię gracza 2" value="' + escapeHtml(state.player2) + '">' +
+              '</div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label>Czas na gracza</label>' +
+              '<div class="time-options">' +
+                TIME_OPTIONS.map(time =>
+                  '<button class="time-btn' + (state.selectedTime === time ? " active" : "") +
+                  '" data-action="pick-time" data-value="' + time + '" type="button">' +
+                  time + " s</button>"
+                ).join("") +
+              '</div>' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="categorySearch">Szukaj kategorii</label>' +
+              '<input id="categorySearch" data-field="category-search" type="text" placeholder="Wpisz nazwę kategorii..." value="' + escapeHtml(state.searchText) + '">' +
+            '</div>' +
+            '<div class="field">' +
+              '<label for="categorySelect">Wybierz kategorię</label>' +
+              '<select id="categorySelect" data-field="category-select">' + optionHtml + "</select>" +
+            '</div>' +
+            '<button class="primary-btn" data-action="start-game" type="button" ' +
+            (canStartGame() ? "" : "disabled") + '>Rozpocznij grę</button>' +
+          "</div>"
+        );
+      }
+
+      function gameScreenHtml() {
+        const active = state.activePlayer;
+        const inactive = active === 0 ? 1 : 0;
+        const activeName = active === 0 ? state.player1 : state.player2;
+        const nextName = inactive === 0 ? state.player1 : state.player2;
+        const currentImage = state.imageUrls[state.currentImageIndex];
+
+        function timerClass(playerIndex) {
+          let className = "timer-box";
+          if (playerIndex === active) {
+            className += " active";
+            if (state.timers[playerIndex] < 10) className += " warning";
+          }
+          return className;
+        }
+
+        return (
+          '<div class="game-screen">' +
+            '<div class="game-top">' +
+              '<button class="small-btn" data-action="end-game" type="button">Koniec gry</button>' +
+            "</div>" +
+            '<div class="category-title">' + escapeHtml(state.selectedCategory) + "</div>" +
+            '<div class="timers">' +
+              '<div class="' + timerClass(0) + '">' +
+                '<div class="player-name">' + escapeHtml(state.player1) + "</div>" +
+                '<div class="timer-value">' + formatTime(state.timers[0]) + "</div>" +
+              "</div>" +
+              '<div class="' + timerClass(1) + '">' +
+                '<div class="player-name">' + escapeHtml(state.player2) + "</div>" +
+                '<div class="timer-value">' + formatTime(state.timers[1]) + "</div>" +
+              "</div>" +
+            "</div>" +
+            '<button class="turn-btn" data-action="switch-turn" type="button">' +
+              "Przekaż turę " + escapeHtml(nextName) +
+            "</button>" +
+            '<div class="image-wrap">' +
+              (currentImage
+                ? '<img src="' + escapeHtml(currentImage) + '" alt="Obraz kategorii: ' + escapeHtml(state.selectedCategory) + '">'
+                : '<div class="image-placeholder">Ładowanie obrazka dla kategorii...</div>') +
+            "</div>" +
+            '<p class="player-name">Aktywny gracz: ' + escapeHtml(activeName) + "</p>" +
+          "</div>"
+        );
+      }
+
+      function endScreenHtml() {
+        const winnerName = state.winner ? state.winner.name : "Brak";
+        const winnerTime = state.winner ? formatTime(state.winner.timeLeft) : "00:00.0";
+
+        return (
+          '<div class="card">' +
+            '<h2 class="screen-title">Koniec gry</h2>' +
+            '<div class="winner">Wygrywa: ' + escapeHtml(winnerName) + "</div>" +
+            '<div class="time-left">Pozostały czas zwycięzcy: <strong>' + escapeHtml(winnerTime) + "</strong></div>" +
+            '<button class="primary-btn" data-action="play-again" type="button">Zagraj ponownie</button>' +
+          "</div>"
+        );
+      }
+
+      function render() {
+        if (state.view === "start") {
+          app.innerHTML = startScreenHtml();
+          return;
+        }
+
+        if (state.view === "game") {
+          app.innerHTML = gameScreenHtml();
+          return;
+        }
+
+        app.innerHTML = endScreenHtml();
+      }
+
+      app.addEventListener("click", onAppClick);
+      app.addEventListener("input", onAppInput);
+
+      state.selectedCategory = CATEGORY_ITEMS[0].pl;
+      render();
+    })();
+  </script>
+</body>
+</html>
